@@ -15,19 +15,18 @@ Evidence never changes a test result: every capture is wrapped and only logs a w
 
 from __future__ import annotations
 
-import json
 import platform
 import tempfile
 import threading
 from datetime import datetime
 from pathlib import Path
 
-import requests
 import robot
 from robot.api import logger
 from robot.libraries.BuiltIn import BuiltIn
 
 import config_resolver
+from evidence import http_capture
 from evidence.masking import mask
 from evidence.pdf_writer import Step, TestEvidence, safe_file_name, write_pdf
 
@@ -35,40 +34,6 @@ try:  # Allure is optional: without its listener these calls are no-ops
     import allure
 except ImportError:  # pragma: no cover
     allure = None
-
-HTTP_BODY_LIMIT = 1500
-_state = threading.local()
-
-
-def _record_http(request: requests.PreparedRequest, response: requests.Response) -> None:
-    sink = getattr(_state, "sink", None)
-    if sink is None:
-        return
-    body = request.body.decode("utf-8", "replace") if isinstance(request.body, bytes) else (request.body or "")
-    try:  # requests escapes non-ASCII characters in JSON bodies (á); show them readable
-        body = json.dumps(json.loads(body), ensure_ascii=False)
-    except ValueError:
-        pass
-    text = f"{request.method} {request.url} -> HTTP {response.status_code}"
-    if body:
-        text += f"\nRequest: {body[:HTTP_BODY_LIMIT]}"
-    text += f"\nResponse: {response.text[:HTTP_BODY_LIMIT]}"
-    sink.append(mask(text))
-
-
-_original_send = requests.Session.send
-
-
-def _send_and_record(session, request, **kwargs):
-    response = _original_send(session, request, **kwargs)
-    try:
-        _record_http(request, response)
-    except Exception:  # noqa: BLE001 - evidence must never break a request
-        pass
-    return response
-
-
-requests.Session.send = _send_and_record
 
 
 class EvidenceListener:
@@ -95,20 +60,19 @@ class EvidenceListener:
             started=datetime.now(),
             details=self._details(builtin, result.tags),
         )
-        _state.sink = []
+        http_capture.start()
 
     def start_keyword(self, data, result) -> None:
         # The final screenshot is taken when the test teardown starts: the browser/app is
         # still open there, while end_test runs after the context has been closed.
         if self.evidence and result.type == "TEARDOWN" and self._is_test_level(result):
             self._capture_final()
-            _state.sink = None  # cleanup requests are not part of the evidence
+            http_capture.stop()  # cleanup requests are not part of the evidence
 
     def end_keyword(self, data, result) -> None:
         if not self.evidence or not self._is_test_level(result) or result.type == "TEARDOWN":
             return
-        step = Step(title=self._title(result), status=result.status, http=list(_state.sink or []))
-        _state.sink = []
+        step = Step(title=self._title(result), status=result.status, http=http_capture.take())
         failed_here = result.status == "FAIL" and not self.failure_captured
         if failed_here:
             self.failure_captured = True
@@ -122,7 +86,7 @@ class EvidenceListener:
 
     def end_test(self, data, result) -> None:
         evidence, self.evidence = self.evidence, None
-        _state.sink = None
+        http_capture.stop()
         if evidence is None:
             return
         if not self.final_captured:  # test without teardown

@@ -98,7 +98,7 @@ libraries/
   ConfigLibrary.py       "Get Required Config": segredos como robot.api.types.Secret (exibidos como <secret>)
   JsonSchemaLibrary.py   "Json Should Match Schema" com $ref entre arquivos (urn:serverest:*)
   EvidenceListener.py    listener v3: screenshots, captura HTTP (mascarada), PDF, anexos no Allure
-  evidence/              gerador de PDF (fpdf2) e mascaramento
+  evidence/              gerador de PDF (fpdf2), captura HTTP e mascaramento
 resources/
   api/                   um cliente por endpoint + sessão, limpeza, conta admin do projeto
   web/                   ciclo de vida do navegador, page objects, componente navbar, login por token
@@ -140,6 +140,9 @@ scripts/                 scripts auxiliares (download do app Android)
   502/503/504 (o servidor público às vezes derruba conexões), exceto o `POST`, que não é idempotente:
   os helpers de massa de dados recuperam um `POST` perdido consultando o registro antes de reenviar,
   então nada é criado em duplicidade. Asserções nunca são repetidas.
+- **Evidência HTTP por hook de sessão.** As trocas HTTP dos PDFs vêm do hook de resposta da sessão
+  `requests` do próprio projeto, e não de um monkeypatch global de `requests.Session.send`, que
+  alteraria uma biblioteca de terceiros para todo o código que a usa.
 - **Robot Framework 7 moderno.** Sintaxe `VAR`, tipo `Secret` para credenciais, `TRY/FINALLY`,
   templates com argumentos embutidos, lint + formatação com Robocop no CI.
 

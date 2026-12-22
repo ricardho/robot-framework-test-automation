@@ -97,7 +97,7 @@ libraries/
   ConfigLibrary.py       "Get Required Config": secrets as robot.api.types.Secret (shown as <secret>)
   JsonSchemaLibrary.py   "Json Should Match Schema" with cross-file $ref (urn:serverest:*)
   EvidenceListener.py    listener v3: screenshots, HTTP capture (masked), PDF, Allure attachments
-  evidence/              PDF writer (fpdf2) and masking
+  evidence/              PDF writer (fpdf2), HTTP capture and masking
 resources/
   api/                   one client per endpoint + session, cleanup, project admin account
   web/                   browser lifecycle, page objects, navbar component, token login
@@ -135,6 +135,9 @@ scripts/                 helper scripts (download of the Android app)
   with backoff (the public server sometimes resets connections), except for `POST`, which is not
   idempotent: test-data helpers recover a lost `POST` by looking the record up before resending, so
   nothing is created twice. Assertions are never retried.
+- **HTTP evidence through a session hook.** The exchanges in the PDFs come from the response hook of
+  the project's own `requests` session, not from a global monkeypatch of `requests.Session.send`,
+  which would change a third-party library for every other code using it.
 - **Modern Robot Framework 7.** `VAR` syntax, `Secret` type for credentials, `TRY/FINALLY`,
   templates with embedded arguments, Robocop lint + format in CI.
 

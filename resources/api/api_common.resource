@@ -6,6 +6,7 @@ Documentation    Shared HTTP session and response assertions for the ServeRest A
 Library          Collections
 Library          RequestsLibrary
 Library          JsonSchemaLibrary
+Library          evidence.http_capture
 
 
 *** Variables ***
@@ -21,12 +22,14 @@ Create ServeRest API Session
     ...    POST is left out on purpose: it is not idempotent, and resending a request the server
     ...    already processed creates duplicates ("Este email já está sendo usado"). Connection
     ...    errors raised before the request is sent are still retried for every method.
+    ...    The exchanges of the session are captured for the evidence PDF (see EvidenceListener).
     VAR    &{headers}    Accept=application/json    Content-Type=application/json
     VAR    @{retry_statuses}    ${502}    ${503}    ${504}
     VAR    @{retry_methods}    GET    PUT    DELETE
-    Create Session    ${SESSION}    ${API_BASE_URL}    headers=${headers}    disable_warnings=${True}
+    ${session}=    Create Session    ${SESSION}    ${API_BASE_URL}    headers=${headers}    disable_warnings=${True}
     ...    max_retries=3    backoff_factor=0.5    retry_status_list=${retry_statuses}
     ...    retry_method_list=${retry_methods}
+    Capture HTTP Evidence    ${session}
 
 Auth Header
     [Documentation]    Header dictionary with the ``Bearer`` token returned by POST /login.
