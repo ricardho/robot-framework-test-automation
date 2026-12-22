@@ -27,6 +27,10 @@ MOBILE_DEVICE_ANDROID = "Pixel 7"
 APPIUM_URL = "http://127.0.0.1:4723"
 ANDROID_APP = "apps/mda-2.3.0-27.apk"
 ANDROID_APP_URL = "https://github.com/saucelabs/my-demo-app-android/releases/download/2.3.0/mda-2.3.0-27.apk"
+# SHA-256 of that APK (public, not a secret): the download script refuses any other file.
+# When changing the app version, update the three ANDROID_APP* values together. The new hash is the
+# "sha256:" digest GitHub shows next to the release asset; compare it with your own download.
+ANDROID_APP_SHA256 = "bd3a3d6f2d50e076b2701ed2cc6a0ca82157b40a7033cf5be9f5d084b6591ec8"
 
 # Project-owned administrator account. Its password is a secret (SERVEREST_ADMIN_PASSWORD).
 # The public ServeRest is shared and reset from time to time, so the tests recreate this

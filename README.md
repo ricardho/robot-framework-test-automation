@@ -185,6 +185,10 @@ copy .env.example .env                    # Linux/macOS: cp .env.example .env  -
 | Validate without running | `uv run robot -A config/common.args --dryrun tests` |
 | Lint / format | `uv run robocop check` / `uv run robocop format` |
 
+To change the app version, update `ANDROID_APP`, `ANDROID_APP_URL` and `ANDROID_APP_SHA256` together in
+`config/settings.toml`. GitHub shows the SHA-256 digest next to the release asset; compare it with the
+hash of your own download (`certutil -hashfile <apk> SHA256` on Windows, `sha256sum <apk>` on Linux).
+
 `-A config/common.args` is required: Robot Framework core does not read `pyproject.toml`
 (`robot.toml` is a RobotCode feature). Results go to `results/` (`log.html`, `report.html`,
 `allure-results/`, `evidence/`); delete the folder between runs to start clean.
@@ -204,6 +208,7 @@ Resolution order, first match wins: `--variable NAME:value` → environment vari
 | `MOBILE_DEVICE_IOS` / `MOBILE_DEVICE_ANDROID` | `iPhone 14` / `Pixel 7` | Playwright device names (browser emulation) |
 | `APPIUM_URL` | `http://127.0.0.1:4723` | |
 | `ANDROID_APP` | `apps/mda-2.3.0-27.apk` | downloaded, never committed |
+| `ANDROID_APP_SHA256` | hash of the 2.3.0 APK | checked on every download; required |
 | `SERVEREST_ADMIN_EMAIL` | `rf-automation.admin@example.com` | project-owned admin account |
 | `SERVEREST_ADMIN_PASSWORD` | **secret, no default** | |
 | `EVIDENCE_MODE` | `failure` | `failure` \| `always` \| `steps` |
@@ -256,11 +261,12 @@ result: any capture error is only logged as a warning. In CI the PDFs are upload
 
 `.github/workflows/tests.yml`, on push to `main`, pull requests, manual runs and weekdays:
 
-1. **Secret scan:** Gitleaks CLI over the full history.
+1. **Secret scan:** Gitleaks CLI over the full history (binary verified against a pinned SHA-256).
 2. **Lint:** Robocop check + format check.
 3. **Tests:** API, web, web mobile and hybrid on Chromium with Pabot, `EVIDENCE_MODE=always`.
 4. **Cross-browser:** web and hybrid smoke tests on Firefox.
-5. **Native Android** (schedule and manual only): Android 14 emulator (KVM) + Appium + UiAutomator2.
+5. **Native Android** (schedule and manual only): Android 14 emulator (KVM) + Appium + UiAutomator2;
+   the APK is verified against a pinned SHA-256.
 6. **Report:** Allure (all suites) + Robot log/report published to GitHub Pages, even when tests fail.
 
 ## Roadmap

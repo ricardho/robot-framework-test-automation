@@ -190,6 +190,10 @@ copy .env.example .env                    # Linux/macOS: cp .env.example .env  -
 | Validar sem executar | `uv run robot -A config/common.args --dryrun tests` |
 | Lint / formatação | `uv run robocop check` / `uv run robocop format` |
 
+Para trocar a versão do app, atualize juntos `ANDROID_APP`, `ANDROID_APP_URL` e `ANDROID_APP_SHA256` em
+`config/settings.toml`. O GitHub mostra o digest SHA-256 ao lado do arquivo na release; compare-o com o
+hash do seu próprio download (`certutil -hashfile <apk> SHA256` no Windows, `sha256sum <apk>` no Linux).
+
 O `-A config/common.args` é obrigatório: o núcleo do Robot Framework não lê o `pyproject.toml`
 (o `robot.toml` é um recurso do RobotCode). Os resultados vão para `results/` (`log.html`,
 `report.html`, `allure-results/`, `evidence/`); apague a pasta entre execuções para começar do zero.
@@ -209,6 +213,7 @@ Ordem de resolução (vale a primeira encontrada): `--variable NOME:valor` → v
 | `MOBILE_DEVICE_IOS` / `MOBILE_DEVICE_ANDROID` | `iPhone 14` / `Pixel 7` | nomes de dispositivos do Playwright (emulação no navegador) |
 | `APPIUM_URL` | `http://127.0.0.1:4723` | |
 | `ANDROID_APP` | `apps/mda-2.3.0-27.apk` | baixado, nunca versionado |
+| `ANDROID_APP_SHA256` | hash do APK 2.3.0 | conferido em todo download; obrigatório |
 | `SERVEREST_ADMIN_EMAIL` | `rf-automation.admin@example.com` | conta admin própria do projeto |
 | `SERVEREST_ADMIN_PASSWORD` | **segredo, sem padrão** | |
 | `EVIDENCE_MODE` | `failure` | `failure` \| `always` \| `steps` |
@@ -263,11 +268,12 @@ como artefatos.
 
 `.github/workflows/tests.yml`, em push na `main`, pull requests, execuções manuais e dias úteis:
 
-1. **Varredura de segredos:** Gitleaks CLI em todo o histórico.
+1. **Varredura de segredos:** Gitleaks CLI em todo o histórico (binário conferido com um SHA-256 fixado).
 2. **Lint:** Robocop check + verificação de formatação.
 3. **Testes:** API, web, web mobile e híbridos no Chromium com Pabot, `EVIDENCE_MODE=always`.
 4. **Cross-browser:** testes smoke de web e híbridos no Firefox.
-5. **Android nativo** (só agendado e manual): emulador Android 14 (KVM) + Appium + UiAutomator2.
+5. **Android nativo** (só agendado e manual): emulador Android 14 (KVM) + Appium + UiAutomator2;
+   o APK é conferido com um SHA-256 fixado.
 6. **Relatório:** Allure (todas as suítes) + log/report do Robot publicados no GitHub Pages, mesmo quando há falhas.
 
 ## Roadmap
