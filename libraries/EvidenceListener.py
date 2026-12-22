@@ -234,8 +234,8 @@ class EvidenceListener:
             details["Application"] = str(get("${BASE_URL}"))
             details["Browser"] = f"{get('${BROWSER}')} (headless={get('${HEADLESS}')})"
         if tags & {"web-mobile"}:
-            devices = [str(get("${MOBILE_DEVICE_IOS}")) if "ios" in tags else None,
-                       str(get("${MOBILE_DEVICE_ANDROID}")) if "android" in tags else None]
+            devices = [str(get("${MOBILE_DEVICE_IOS}")) if "iphone-emulation" in tags else None,
+                       str(get("${MOBILE_DEVICE_ANDROID}")) if "android-emulation" in tags else None]
             details["Device emulation"] = ", ".join(d for d in devices if d)
         if tags & {"api", "web", "hybrid", "web-mobile"}:
             details["API"] = str(get("${API_BASE_URL}"))

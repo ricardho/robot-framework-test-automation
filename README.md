@@ -159,7 +159,7 @@ scripts/                 helper scripts (download of the Android app)
 | iPhone in the browser | Covered by **emulation** | Playwright `iPhone 14` device (viewport, user agent, touch, pixel ratio) on the engine set in `BROWSER`, Chromium by default and in CI. This is neither the real iOS Safari nor a native app |
 | Native iOS | **Not covered** | The iOS simulator and Appium's XCUITest driver require macOS with Xcode. The author develops on Windows and has no Mac, so these tests could not be developed or validated locally |
 
-Tags: `api`, `web`, `web-mobile`, `hybrid`, `mobile`, `smoke`, `ios`, `android`, `known-defect`, plus one per feature.
+Tags: `api`, `web`, `web-mobile`, `hybrid`, `mobile`, `smoke`, `iphone-emulation`, `android-emulation`, `android-native`, `known-defect`, plus one per feature.
 
 ## Running the tests
 

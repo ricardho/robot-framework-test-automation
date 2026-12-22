@@ -17,21 +17,21 @@ Test Tags        web-mobile
 
 *** Test Cases ***
 Customer logs in on iPhone
-    [Tags]    smoke    ios
+    [Tags]    smoke    iphone-emulation
     [Setup]    Start Mobile Test    ${MOBILE_DEVICE_IOS}
     Given a registered customer
     When the customer logs in
     Then the store should be displayed
 
 Customer logs in on Android
-    [Tags]    smoke    android
+    [Tags]    smoke    android-emulation
     [Setup]    Start Mobile Test    ${MOBILE_DEVICE_ANDROID}
     Given a registered customer
     When the customer logs in
     Then the store should be displayed
 
 Customer adds a product to the shopping list on iPhone
-    [Tags]    ios
+    [Tags]    iphone-emulation
     [Setup]    Start Mobile Test    ${MOBILE_DEVICE_IOS}
     Given a product available in the store
     And a logged in customer
@@ -39,7 +39,7 @@ Customer adds a product to the shopping list on iPhone
     Then the shopping list should contain the product
 
 Customer adds a product to the shopping list on Android
-    [Tags]    android
+    [Tags]    android-emulation
     [Setup]    Start Mobile Test    ${MOBILE_DEVICE_ANDROID}
     Given a product available in the store
     And a logged in customer
@@ -51,7 +51,7 @@ Store fits the screen width on a small screen
     ...    screen (horizontal overflow), so mobile browsers zoom the page out. This is also why
     ...    the shopping-list tests activate the "Adicionar a lista" button via JavaScript.
     ...    Reported as SKIP while the defect exists (``robot:skip-on-failure``).
-    [Tags]    known-defect    robot:skip-on-failure    ios
+    [Tags]    known-defect    robot:skip-on-failure    iphone-emulation
     [Setup]    Start Mobile Test    ${MOBILE_DEVICE_IOS}
     Given a logged in customer
     Then the page should fit the screen width
@@ -61,7 +61,7 @@ Customer opens the navigation menu on a small screen
     ...    expand the collapsed menu, so mobile users cannot reach "Logout". The test documents
     ...    the expected behaviour; ``robot:skip-on-failure`` reports it as SKIP while the defect
     ...    exists and it turns green by itself when the front-end is fixed.
-    [Tags]    known-defect    robot:skip-on-failure    ios
+    [Tags]    known-defect    robot:skip-on-failure    iphone-emulation
     [Setup]    Start Mobile Test    ${MOBILE_DEVICE_IOS}
     Given a logged in customer
     When the customer opens the navigation menu
