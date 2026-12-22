@@ -200,17 +200,11 @@ jobs:
           retention-days: 30
 
   report:
-    name: Publish report (GitHub Pages)
+    name: Build report (Allure + Robot log)
     needs: [tests, android]
     # Publish even when tests fail (that is when the report matters), never when they did not run
     if: ${{ !cancelled() && (needs.tests.result == 'success' || needs.tests.result == 'failure') && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -243,6 +237,22 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  # Separate job: right after the upload, in the same job, the deploy sometimes did not find the
+  # artifact yet. It can also be re-run alone, without building the report again.
+  deploy:
+    name: Publish report (GitHub Pages)
+    needs: report
+    # Explicit condition: the default success() is false when an indirect dependency (android) is skipped
+    if: ${{ !cancelled() && needs.report.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deploy
         uses: actions/deploy-pages@v4
