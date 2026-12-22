@@ -10,7 +10,7 @@
 ![Appium](https://img.shields.io/badge/Appium-UiAutomator2-purple)
 
 Framework de automação de testes em **Robot Framework** que cobre as camadas mais pedidas nas vagas
-de QA: **API REST**, **web (desktop)**, **web mobile** (emulação de dispositivos), **híbrido API + UI**
+de QA: **API REST**, **web (desktop)**, **web mobile** (celulares emulados num navegador desktop), **híbrido API + UI**
 e **Android nativo** (Appium). Os testes são escritos em Given/When/Then nativo, rodam em paralelo,
 geram **evidência em PDF por teste** e publicam um relatório **Allure** no GitHub Pages, sem nenhum
 segredo versionado no git.
@@ -39,7 +39,7 @@ verdade: criar dados pela API e conferir na interface, e o caminho inverso.
 | Linguagem / dependências | Python 3.14 + [uv](https://docs.astral.sh/uv/) (`pyproject.toml` + `uv.lock`) |
 | Framework | Robot Framework 7.5, Given/When/Then nativo (sem Cucumber) |
 | Web UI | [Browser Library](https://robotframework-browser.org/) (Playwright): Chromium, Firefox, WebKit |
-| Web mobile | Emulação de dispositivos do Playwright (`iPhone 14`, `Pixel 7`) |
+| Web mobile | Emulação de dispositivos do Playwright (`iPhone 14`, `Pixel 7`), não aparelhos reais |
 | Mobile nativo | AppiumLibrary + Appium + UiAutomator2, Screen Objects |
 | API | RequestsLibrary + JSON Schema (draft 2020-12) por meio de uma pequena biblioteca Python |
 | Massa de dados | FakerLibrary (`pt_BR`) |
@@ -152,9 +152,17 @@ scripts/                 scripts auxiliares (download do app Android)
 | API | `tests/api/products.robot` | 7 | só admin (403), sem token / token inválido (401), nome duplicado, campos inválidos, exclusão |
 | API | `tests/api/carts.robot` | 7 | reserva de estoque, cancelar devolve, concluir mantém, um carrinho por usuário, regras de negócio |
 | Web | `tests/web/*.robot` | 14 | login/logout, cadastro, lista de compras, cadastro e validação de produtos pelo admin |
-| Web mobile | `tests/web-mobile/mobile_store.robot` | 6 | jornadas no iPhone 14 e no Pixel 7 + 2 defeitos conhecidos |
+| Web mobile | `tests/web-mobile/mobile_store.robot` | 6 | jornadas no iPhone 14 e no Pixel 7 emulados + 2 defeitos conhecidos |
 | Híbrido | `tests/hybrid/api_and_ui.robot` | 4 | consistência API → UI e UI → API, login por token |
 | Android nativo | `tests/mobile/*.robot` | 8 | catálogo, contador do carrinho, totais, remoção de item, regras de login |
+
+### Cobertura de plataformas
+
+| Plataforma | Situação | Como |
+|---|---|---|
+| Android nativo | Coberto | Appium + UiAutomator2 no emulador do GitHub Actions; localmente, validado só com `--dryrun` |
+| iPhone no navegador | Coberto por **emulação** | Dispositivo `iPhone 14` do Playwright (viewport, user agent, toque, densidade de pixels) no motor definido em `BROWSER`, Chromium por padrão e no CI. Não é o Safari real do iOS nem um app nativo |
+| iOS nativo | **Não coberto** | O simulador do iOS e o driver XCUITest do Appium exigem macOS com Xcode. O autor desenvolve em Windows e não tem um Mac, então não haveria como desenvolver nem validar esses testes localmente |
 
 Tags: `api`, `web`, `web-mobile`, `hybrid`, `mobile`, `smoke`, `ios`, `android`, `known-defect`, além de uma por funcionalidade.
 
@@ -195,7 +203,7 @@ Ordem de resolução (vale a primeira encontrada): `--variable NOME:valor` → v
 | `BROWSER` | `chromium` | `chromium` \| `firefox` \| `webkit` (validado) |
 | `HEADLESS` | `true` | |
 | `TIMEOUT` | `15s` | timeout de espera e de repetição das asserções |
-| `MOBILE_DEVICE_IOS` / `MOBILE_DEVICE_ANDROID` | `iPhone 14` / `Pixel 7` | nomes de dispositivos do Playwright |
+| `MOBILE_DEVICE_IOS` / `MOBILE_DEVICE_ANDROID` | `iPhone 14` / `Pixel 7` | nomes de dispositivos do Playwright (emulação no navegador) |
 | `APPIUM_URL` | `http://127.0.0.1:4723` | |
 | `ANDROID_APP` | `apps/mda-2.3.0-27.apk` | baixado, nunca versionado |
 | `SERVEREST_ADMIN_EMAIL` | `rf-automation.admin@example.com` | conta admin própria do projeto |
@@ -265,4 +273,8 @@ como artefatos.
 - [ ] Verificações de acessibilidade (axe-core via Playwright)
 - [ ] Histórico/tendências do Allure entre execuções
 - [ ] Testes de contrato da API
-- [ ] App iOS nativo num runner macOS
+- [ ] Testes de iOS nativo (não iniciado), por um destes caminhos:
+  - runner macOS do GitHub Actions com o simulador do iOS + Appium XCUITest
+  - nuvem de dispositivos
+
+  A verificar antes: custo e limites do runner e se o app de demonstração tem build para o simulador

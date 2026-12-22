@@ -10,7 +10,7 @@
 ![Appium](https://img.shields.io/badge/Appium-UiAutomator2-purple)
 
 Test automation framework in **Robot Framework** covering the layers most QA jobs ask for:
-**REST API**, **web (desktop)**, **web mobile** (device emulation), **hybrid API + UI** and
+**REST API**, **web (desktop)**, **web mobile** (phones emulated in a desktop browser), **hybrid API + UI** and
 **native Android** (Appium), written as native Given/When/Then, run in parallel, with
 **per-test PDF evidence**, **Allure** report published to GitHub Pages and secrets kept out of git.
 
@@ -38,7 +38,7 @@ create data through the API, check it in the UI, and the other way round.
 | Language / dependencies | Python 3.14 + [uv](https://docs.astral.sh/uv/) (`pyproject.toml` + `uv.lock`) |
 | Framework | Robot Framework 7.5, native Given/When/Then (no Cucumber needed) |
 | Web UI | [Browser Library](https://robotframework-browser.org/) (Playwright): Chromium, Firefox, WebKit |
-| Web mobile | Playwright device emulation (`iPhone 14`, `Pixel 7`) |
+| Web mobile | Playwright device emulation (`iPhone 14`, `Pixel 7`), not real devices |
 | Native mobile | AppiumLibrary + Appium + UiAutomator2, Screen Objects |
 | API | RequestsLibrary + JSON Schema (draft 2020-12) via a small Python library |
 | Test data | FakerLibrary (`pt_BR`) |
@@ -147,9 +147,17 @@ scripts/                 helper scripts (download of the Android app)
 | API | `tests/api/products.robot` | 7 | admin only (403), no/invalid token (401), duplicated name, invalid fields, delete |
 | API | `tests/api/carts.robot` | 7 | stock reservation, cancel restores, conclude keeps, one cart per user, business rules |
 | Web | `tests/web/*.robot` | 14 | login/logout, sign-up, shopping list, admin product registration and validation |
-| Web mobile | `tests/web-mobile/mobile_store.robot` | 6 | iPhone 14 and Pixel 7 journeys + 2 known defects |
+| Web mobile | `tests/web-mobile/mobile_store.robot` | 6 | emulated iPhone 14 and Pixel 7 journeys + 2 known defects |
 | Hybrid | `tests/hybrid/api_and_ui.robot` | 4 | API → UI and UI → API consistency, token login |
 | Native Android | `tests/mobile/*.robot` | 8 | catalog, cart badge, totals, remove item, login rules |
+
+### Platform coverage
+
+| Platform | Status | How |
+|---|---|---|
+| Native Android | Covered | Appium + UiAutomator2 on the GitHub Actions emulator; validated locally only with `--dryrun` |
+| iPhone in the browser | Covered by **emulation** | Playwright `iPhone 14` device (viewport, user agent, touch, pixel ratio) on the engine set in `BROWSER`, Chromium by default and in CI. This is neither the real iOS Safari nor a native app |
+| Native iOS | **Not covered** | The iOS simulator and Appium's XCUITest driver require macOS with Xcode. The author develops on Windows and has no Mac, so these tests could not be developed or validated locally |
 
 Tags: `api`, `web`, `web-mobile`, `hybrid`, `mobile`, `smoke`, `ios`, `android`, `known-defect`, plus one per feature.
 
@@ -190,7 +198,7 @@ Resolution order, first match wins: `--variable NAME:value` → environment vari
 | `BROWSER` | `chromium` | `chromium` \| `firefox` \| `webkit` (validated) |
 | `HEADLESS` | `true` | |
 | `TIMEOUT` | `15s` | wait and assertion retry timeout |
-| `MOBILE_DEVICE_IOS` / `MOBILE_DEVICE_ANDROID` | `iPhone 14` / `Pixel 7` | Playwright device names |
+| `MOBILE_DEVICE_IOS` / `MOBILE_DEVICE_ANDROID` | `iPhone 14` / `Pixel 7` | Playwright device names (browser emulation) |
 | `APPIUM_URL` | `http://127.0.0.1:4723` | |
 | `ANDROID_APP` | `apps/mda-2.3.0-27.apk` | downloaded, never committed |
 | `SERVEREST_ADMIN_EMAIL` | `rf-automation.admin@example.com` | project-owned admin account |
@@ -258,4 +266,8 @@ result: any capture error is only logged as a warning. In CI the PDFs are upload
 - [ ] Accessibility checks (axe-core through Playwright)
 - [ ] Allure history/trends between runs
 - [ ] Contract tests for the API
-- [ ] iOS native app on a macOS runner
+- [ ] Native iOS tests (not started), through one of:
+  - a GitHub Actions macOS runner with the iOS simulator + Appium XCUITest
+  - a cloud device farm
+
+  To be verified first: runner cost and limits, and whether the demo app has a build for the simulator
