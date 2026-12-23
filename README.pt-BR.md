@@ -276,6 +276,8 @@ como artefatos.
    o APK é conferido com um SHA-256 fixado.
 6. **Relatório:** Allure (todas as suítes) + log/report do Robot publicados no GitHub Pages, mesmo quando há falhas.
 
+As actions são fixadas pelo SHA do commit e atualizadas por pull requests semanais do Dependabot.
+
 ## Roadmap
 
 - [ ] Regressão visual nas páginas da loja

@@ -269,6 +269,8 @@ result: any capture error is only logged as a warning. In CI the PDFs are upload
    the APK is verified against a pinned SHA-256.
 6. **Report:** Allure (all suites) + Robot log/report published to GitHub Pages, even when tests fail.
 
+Actions are pinned by commit SHA and updated weekly by Dependabot pull requests.
+
 ## Roadmap
 
 - [ ] Visual regression on the store pages
