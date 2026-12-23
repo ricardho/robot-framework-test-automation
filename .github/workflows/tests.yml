@@ -181,7 +181,11 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: uv run robot -A config/common.args --outputdir results-android tests/mobile
+          # The first line hides system dialogs such as "Pixel Launcher isn't responding", which cover
+          # the app on a slow emulator. If the app itself hangs, the tests still fail.
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            uv run robot -A config/common.args --outputdir results-android tests/mobile
       - name: Upload Robot and Allure results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
